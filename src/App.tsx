@@ -26,33 +26,33 @@ const TABS: readonly { id: TabId; label: string; hint: string }[] = [
 const DEMO_STEPS: readonly { tab: TabId; title: string; body: string }[] = [
   {
     tab: 'owner',
-    title: '1 · Create program',
-    body: 'Owner encrypts the reward table [5,000 / 2,000 / 500 / 100] cUSDC and creates “Acme Protocol”.',
+    title: '1 · Program sets secret rewards',
+    body: 'The owner encrypts the reward table (Critical 5,000 → Low 100 cUSDC). Nobody else can read it.',
   },
   {
     tab: 'owner',
-    title: '2 · Fund 8,000 cUSDC',
-    body: 'USDCMock.mint → approve → cUSDCMock.wrap → confidentialTransferAndCall; escrow becomes a new handle.',
+    title: '2 · Escrow is funded confidentially',
+    body: '8,000 cUSDC moves into escrow encrypted — the balance itself never appears on-chain in plaintext.',
   },
   {
     tab: 'whitehat',
-    title: '3 · Commit a report',
-    body: 'Researcher submits only keccak256(abi.encode(reportHash, salt)). The report stays off-chain.',
+    title: '3 · Researcher commits a report',
+    body: 'Only a hash of the report goes on-chain. The report itself stays off-chain, where only the program sees it.',
   },
   {
     tab: 'triager',
-    title: '4 · Encrypted verdict',
-    body: 'Triager encrypts HIGH (index 1); the contract computes select + min under FHE and transfers 2,000 cUSDC confidentially.',
+    title: '4 · Verdict is encrypted too',
+    body: 'The triager submits “HIGH” encrypted. The contract picks the payout and caps it at the escrow — all under encryption.',
   },
   {
     tab: 'whitehat',
-    title: '5 · Decrypt payout',
-    body: 'Researcher decrypts the payout handle → 2,000 cUSDC. Observer probes the same handle and is denied.',
+    title: '5 · Only the researcher decrypts',
+    body: 'The researcher decrypts their own payout (2,000 cUSDC). Anyone else probing it is denied by the on-chain ACL.',
   },
   {
     tab: 'observer',
-    title: '6 · What the chain sees',
-    body: 'Handles, counters and Pending/Settled only. Escrow cap: 1,500 funded + Critical report pays 1,500, no revert.',
+    title: '6 · What the public sees',
+    body: 'Just opaque handles and Pending/Settled. No amounts, no severity, no escrow balance — try the ACL probes.',
   },
 ]
 
@@ -170,6 +170,34 @@ function CipherBountyApp({ config }: { config: AppConfig }) {
       <NetworkBanner config={config} wallet={wallet} busy={api.busy} onFaucet={() => void onFaucet()} />
 
       <main className="container">
+        <section className="hero" aria-label="What this is">
+          <div className="eyebrow">BNB Privacy Hackathon · Zama track · live on BSC testnet</div>
+          <h1 className="hero-title">Bug bounties where the payout stays secret.</h1>
+          <p className="hero-sub">
+            On a normal bounty platform, everyone can see the escrow, the severity and who got paid what.
+            CipherBounty encrypts all three with Zama FHEVM — the program funds a confidential escrow, the
+            triager sends an encrypted verdict, and <strong>only the researcher who earned it can decrypt
+            their payout</strong>.
+          </p>
+          <div className="hero-chips">
+            <a
+              className="hero-chip"
+              href="https://testnet.bscscan.com/address/0xcD68922D229C2222ef872233FED7675F1cf593B3"
+              target="_blank"
+              rel="noreferrer"
+            >
+              ◆ Live contract 0xcD68…93B3 ↗
+            </a>
+            <span className="hero-chip hero-chip-static">Sourcify-verified</span>
+            <span className="hero-chip hero-chip-static">Public sees handles only — no amounts</span>
+          </div>
+          <p className="hero-try">
+            Try it in 20 seconds: connect the wallet (top right) → <strong>Owner</strong> tab decrypts the
+            secret reward table → <strong>Whitehat</strong> tab decrypts a 2,000 cUSDC payout →{' '}
+            <strong>Observer</strong> tab shows what strangers see: nothing.
+          </p>
+        </section>
+
         <nav className="tabs" role="tablist" aria-label="Roles">
           {TABS.map((item, index) => (
             <button
@@ -203,10 +231,10 @@ function CipherBountyApp({ config }: { config: AppConfig }) {
         <section className="card demo-path" aria-label="Demo path">
           <div className="section-head">
             <div>
-              <div className="eyebrow">2:45 demo map</div>
+              <div className="eyebrow">60-second walkthrough</div>
               <h2>Follow the confidential bounty lifecycle</h2>
             </div>
-            <span className="muted small">click a beat to jump to its tab</span>
+            <span className="muted small">click a step to jump to its tab</span>
           </div>
           <div className="demo-grid">
             {DEMO_STEPS.map((step) => (
