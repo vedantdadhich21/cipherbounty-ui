@@ -1,0 +1,52 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - run: npm ci
+      - name: Build (BSC testnet config)
+        env:
+          VITE_BASE: /cipherbounty-ui/
+          VITE_CHAIN_MODE: testnet
+          VITE_CIPHERBOUNTY_ADDRESS: "0xcD68922D229C2222ef872233FED7675F1cf593B3"
+          VITE_CUSDCMOCK_ADDRESS: "0xbD875FBC6048461f703691793049Da082CeF9e78"
+          VITE_USDCMOCK_ADDRESS: "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC"
+          VITE_RPC_URL: "https://data-seed-prebsc-1-s1.binance.org:8545"
+          VITE_RELAYER_URL: "https://relayer.testnet.zama.org"
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

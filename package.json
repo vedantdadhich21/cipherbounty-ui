@@ -1,0 +1,36 @@
+{
+  "name": "cipherbounty-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "typecheck": "tsc -b",
+    "test:unit": "node --test tests/unit.test.ts",
+    "rehearse:local": "node scripts/rehearse-local.ts",
+    "sync:abi": "node scripts/sync-abi.mjs"
+  },
+  "dependencies": {
+    "@zama-fhe/sdk": "3.10.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "2.58.15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.98.0",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
+  },
+  "description": "CipherBounty frontend \u2014 confidential bug-bounty escrow on BNB Smart Chain with Zama FHEVM",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  }
+}
